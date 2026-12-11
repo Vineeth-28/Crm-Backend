@@ -1,0 +1,26 @@
+import { validate } from "class-validator";
+import type { RequestHandler } from "express";
+import { CreateUserDto } from "../dtos/user.dto.js";
+
+const createUserValidator: RequestHandler = async (req, res, next) => {
+  const incomingRequest = Object.assign(new CreateUserDto(), req.body);
+  const errors = await validate(incomingRequest, {
+    whitelist: true,
+    forbidNonWhitelisted: true,
+  });
+
+  if (errors.length > 0) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid user data",
+      errors: errors.map(({ property, constraints }) => ({
+        property,
+        constraints: Object.values(constraints ?? {}),
+      })),
+    });
+  }
+
+  return next();
+};
+
+export default createUserValidator;
