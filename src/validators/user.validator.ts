@@ -2,9 +2,9 @@ import { validate } from "class-validator";
 import { StatusCodes } from "http-status-codes";
 import type { RequestHandler } from "express";
 import { CreateUserDto } from "../dtos/user.dto.js";
-import {SignInDto} from '../dtos/sign.dto.js'
+import { SignInDto } from "../dtos/sign.dto.js";
 
-const createUserValidator: RequestHandler = async (req, res, next) => {
+export const createUserValidator: RequestHandler = async (req, res, next) => {
   const incomingRequest = Object.assign(new CreateUserDto(), req.body);
   const errors = await validate(incomingRequest, {
     whitelist: true,
@@ -25,9 +25,8 @@ const createUserValidator: RequestHandler = async (req, res, next) => {
   return next();
 };
 
-const SignInValidator: RequestHandler = async (req, res, next) => {
-  const incomingRequest = Object.assign(new SignInDto(), req.body.email,req.body.password
-);
+export const signInValidator: RequestHandler = async (req, res, next) => {
+  const incomingRequest = Object.assign(new SignInDto(), req.body);
   const errors = await validate(incomingRequest, {
     whitelist: true,
     forbidNonWhitelisted: true,
@@ -47,4 +46,4 @@ const SignInValidator: RequestHandler = async (req, res, next) => {
   return next();
 };
 
-export default SignInValidator ;
+export default createUserValidator;

@@ -5,6 +5,8 @@ import { SALT_ROUNDS } from "../config/server.config.js";
 import bcrypt from "bcryptjs";
 import { generateJwt } from "../utils/auth.utils.js";
 import { SignInDto } from "../dtos/sign.dto.js";
+import { AppError } from "../errors/app.error.js";
+import { StatusCodes } from "http-status-codes";
 
 class UserService {
   private userRepository: UserRepository;
@@ -23,7 +25,7 @@ class UserService {
 
   async create(userDetails: CreateUserDto): Promise<user> {
     const salt = await bcrypt.genSalt(SALT_ROUNDS);
-    userDetails.password = bcrypt.hashSync(userDetails.password, salt);
+    userDetails.password = await bcrypt.hash(userDetails.password, salt);
     return this.userRepository.create(userDetails);
   }
 
@@ -31,22 +33,20 @@ class UserService {
     const user = await this.userRepository.getUserByEmail(signInDetails.email);
 
     if (!user) {
-      throw { err: "Not Found" };
-    } // <-- Missing closing brace was here
-
-    // Ensure user.password exists (in case it's nullable in your schema)
-    if (!user.password) {
-      throw { err: "Invalid credentials" };
+      throw new AppError("User not found", StatusCodes.NOT_FOUND);
     }
 
-    // Use async compare instead of compareSync to avoid blocking the event loop
+    if (!user.password) {
+      throw new AppError("Invalid credentials", StatusCodes.UNAUTHORIZED);
+    }
+
     const doesPasswordMatch = await bcrypt.compare(
       signInDetails.password,
       user.password,
     );
 
     if (!doesPasswordMatch) {
-      throw { err: "Wrong Password" };
+      throw new AppError("Wrong password", StatusCodes.UNAUTHORIZED);
     }
 
     const jwt = generateJwt({

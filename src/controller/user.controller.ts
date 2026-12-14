@@ -2,8 +2,35 @@ import { Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
 import UserService from "../services/user.service.js";
 import UserRepository from "../repositories/user.repository.js";
-import type { CreateUserDto } from "../dtos/user.dto.js";
+import { AppError, InternalServerError } from "../errors/app.error.js";
 const userService: UserService = new UserService(new UserRepository());
+
+const errorResponse = (error: unknown) => {
+  if (error instanceof AppError) {
+    return {
+      statusCode: error.statusCode,
+      message: error.message,
+    };
+  }
+
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "P2002"
+  ) {
+    return {
+      statusCode: StatusCodes.CONFLICT,
+      message: "A user with this email already exists",
+    };
+  }
+
+  const internalError = new InternalServerError();
+  return {
+    statusCode: internalError.statusCode,
+    message: internalError.message,
+  };
+};
 
 const getUser = async (req: Request<{ id: string }>, res: Response) => {
   try {
@@ -25,10 +52,11 @@ const getUser = async (req: Request<{ id: string }>, res: Response) => {
     });
   } catch (error) {
     console.error("Failed to fetch user", error);
-    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
-      message: "Something went wrong",
+    const handledError = errorResponse(error);
+    return res.status(handledError.statusCode).json({
+      message: handledError.message,
       data: null,
-      error: { message: "Unable to fetch the User" },
+      error: { message: handledError.message },
       success: false,
     });
   }
@@ -45,10 +73,11 @@ const getAllUsers = async (_req: Request, res: Response) => {
     });
   } catch (error) {
     console.error("Failed to fetch users", error);
-    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
-      message: "Something went wrong",
+    const handledError = errorResponse(error);
+    return res.status(handledError.statusCode).json({
+      message: handledError.message,
       data: null,
-      error: { message: "Unable to fetch Users" },
+      error: { message: handledError.message },
       success: false,
     });
   }
@@ -63,11 +92,12 @@ const createUser = async (_req: Request, res: Response) => {
       success: true,
     });
   } catch (error) {
-    console.error("Failed to fetch users", error);
-    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
-      message: "Something went wrong",
+    console.error("Failed to create user", error);
+    const handledError = errorResponse(error);
+    return res.status(handledError.statusCode).json({
+      message: handledError.message,
       data: null,
-      error: { message: "Unable to create User" },
+      error: { message: handledError.message },
       success: false,
     });
   }
@@ -83,11 +113,12 @@ const SignIn = async (_req: Request, res: Response) => {
       success: true,
     });
   } catch (error) {
-    console.error("Failed to fetch users", error);
-    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
-      message: "Something went wrong",
+    console.error("Failed to sign in", error);
+    const handledError = errorResponse(error);
+    return res.status(handledError.statusCode).json({
+      message: handledError.message,
       data: null,
-      error: { message: "Unable to create User" },
+      error: { message: handledError.message },
       success: false,
     });
   }

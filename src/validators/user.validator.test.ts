@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NextFunction, Request, Response } from "express";
-import createUserValidator from "./user.validator.js";
+import createUserValidator, {
+  signInValidator,
+} from "./user.validator.js";
 
 function createResponse() {
   const result: { statusCode?: number; body?: unknown } = {};
@@ -61,4 +63,26 @@ test("rejects invalid fields and unknown properties", async () => {
     ),
     ["isAdmin", "name", "email", "password"],
   );
+});
+
+test("sign-in validator accepts email and password", async () => {
+  const { response, result } = createResponse();
+  let nextCalled = false;
+  const next = (() => {
+    nextCalled = true;
+  }) as NextFunction;
+
+  await signInValidator(
+    {
+      body: {
+        email: "alex@example.com",
+        password: "password123",
+      },
+    } as Request,
+    response,
+    next,
+  );
+
+  assert.equal(nextCalled, true);
+  assert.equal(result.statusCode, undefined);
 });
