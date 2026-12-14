@@ -25,6 +25,17 @@ class UserRepository {
     return users;
   }
 
+
+
+  async getUserByEmail(userEmail:string ):Promise<user|null>{
+        const user = await prisma.user.findUnique({
+      where: {
+        email:userEmail
+      },
+    });
+    return user;
+  }
+
   async delete() {}
   async update() {}
 }

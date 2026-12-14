@@ -72,4 +72,24 @@ const createUser = async (_req: Request, res: Response) => {
   }
 };
 
-export default { getUser, getAllUsers, createUser };
+const SignIn = async (_req: Request, res: Response) => {
+  try {
+    const response = await userService.signIn(_req.body);
+    return res.status(200).json({
+      message: "Successfully Signed ",
+      data: response,
+      error: {},
+      success: true,
+    });
+  } catch (error) {
+    console.error("Failed to fetch users", error);
+    return res.status(500).json({
+      message: "Something went wrong",
+      data: null,
+      error: { message: "Unable to create User" },
+      success: false,
+    });
+  }
+};
+
+export default { getUser, getAllUsers, createUser , SignIn};
