@@ -1,4 +1,5 @@
 import { validate } from "class-validator";
+import { StatusCodes } from "http-status-codes";
 import type { RequestHandler } from "express";
 import { CreateUserDto } from "../dtos/user.dto.js";
 import {SignInDto} from '../dtos/sign.dto.js'
@@ -11,7 +12,7 @@ const createUserValidator: RequestHandler = async (req, res, next) => {
   });
 
   if (errors.length > 0) {
-    return res.status(400).json({
+    return res.status(StatusCodes.BAD_REQUEST).json({
       success: false,
       message: "Invalid user data",
       errors: errors.map(({ property, constraints }) => ({
@@ -33,7 +34,7 @@ const SignInValidator: RequestHandler = async (req, res, next) => {
   });
 
   if (errors.length > 0) {
-    return res.status(400).json({
+    return res.status(StatusCodes.BAD_REQUEST).json({
       success: false,
       message: "Invalid user data",
       errors: errors.map(({ property, constraints }) => ({

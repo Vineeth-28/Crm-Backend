@@ -1,5 +1,6 @@
 import express, { Express, Request, Response } from "express";
 import cors from "cors";
+import { StatusCodes } from "http-status-codes";
 import { PORT } from "./config/server.config.js";
 import v1router from "./routes/v1/index.js";
 
@@ -16,7 +17,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api/v1", v1router);
 
 app.get("/ping", (req: Request, res: Response) => {
-  return res.status(200).json({
+  return res.status(StatusCodes.OK).json({
     success: true,
     data: { id: 1, name: "Vineet" },
   });
