@@ -3,7 +3,22 @@ import { StatusCodes } from "http-status-codes";
 import UserService from "../services/user.service.js";
 import UserRepository from "../repositories/user.repository.js";
 import { AppError, InternalServerError } from "../errors/app.error.js";
+import type { user } from "@prisma/client";
 const userService: UserService = new UserService(new UserRepository());
+
+const publicUser = (
+  userRecord: user,
+): Pick<
+  user,
+  "id" | "email" | "name" | "roles" | "ticketsAssigned" | "ticketsCreated"
+> => ({
+  id: userRecord.id,
+  email: userRecord.email,
+  name: userRecord.name,
+  roles: userRecord.roles,
+  ticketsAssigned: userRecord.ticketsAssigned,
+  ticketsCreated: userRecord.ticketsCreated,
+});
 
 const errorResponse = (error: unknown) => {
   if (error instanceof AppError) {
@@ -46,7 +61,7 @@ const getUser = async (req: Request<{ id: string }>, res: Response) => {
 
     return res.status(StatusCodes.OK).json({
       message: "Successfully fetched the User",
-      data: response,
+      data: publicUser(response),
       error: {},
       success: true,
     });
@@ -67,7 +82,7 @@ const getAllUsers = async (_req: Request, res: Response) => {
     const response = await userService.getAll();
     return res.status(StatusCodes.OK).json({
       message: "Successfully fetched the Users",
-      data: response,
+      data: response.map(publicUser),
       error: {},
       success: true,
     });
@@ -87,7 +102,7 @@ const createUser = async (_req: Request, res: Response) => {
     const response = await userService.create(_req.body);
     return res.status(StatusCodes.OK).json({
       message: "Created  the Users",
-      data: response,
+      data: publicUser(response),
       error: {},
       success: true,
     });

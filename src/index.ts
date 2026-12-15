@@ -52,6 +52,20 @@ app.use(
     if (
       typeof error === "object" &&
       error !== null &&
+      "type" in error &&
+      error.type === "entity.parse.failed"
+    ) {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: "Invalid JSON request body",
+        data: null,
+        error: { message: "Request body contains malformed JSON" },
+      });
+    }
+
+    if (
+      typeof error === "object" &&
+      error !== null &&
       "code" in error &&
       error.code === "P2002"
     ) {

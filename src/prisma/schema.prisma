@@ -7,16 +7,40 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model user{
-  id       String  @id @default(auto()) @map("_id") @db.ObjectId
-  email    String  @unique
-  name     String?
-  password String
-  roles    Role[]  @default([USER])
+model user {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  email           String   @unique
+  name            String?
+  password        String
+  roles           Role[]   @default([USER])
+  ticketsAssigned String[] @default([])
+  ticketsCreated  String[] @default([])
+}
+
+model ticket {
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+  title          String
+  description    String
+  ticketPriority Int          @default(4)
+  status         TicketStatus @default(OPEN)
+  assignee       String       @default("SYSTEM")
+  assignedTo     String?
+  clientName     String
+  createdBy      String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 }
 
 enum Role {
   USER
   ADMIN
   ENGINEER
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  ON_HOLD
+  CANCELLED
 }
